@@ -4,30 +4,26 @@ This Spring AI workshop API compares a resume with a job description using OpenA
 
 ## Run on Windows
 
-Use JDK 21 or a compatible newer JDK. Set `OPENAI_API_KEY` in your Windows user environment and open a new PowerShell window. If you launch from IntelliJ, you can set the same variable in the local run configuration.
+Use JDK 21 or a compatible newer JDK. Set `OPENAI_API_KEY` in your Windows user environment. Open **Command Prompt** (`cmd.exe`) from the Start menu and run this check in the window where you will start the app.
+
+```bat
+if defined OPENAI_API_KEY (echo OPENAI_API_KEY is set) else (echo OPENAI_API_KEY is missing)
+```
+
+If the key is missing, open a fresh Command Prompt after saving the variable. In IntelliJ, set it in the app's run configuration or restart IntelliJ to inherit the Windows variable.
 
 From the project directory, start the app.
 
-```powershell
-.\mvnw.cmd spring-boot:run
+```bat
+mvnw.cmd spring-boot:run
 ```
 
 ## Evaluate a resume
 
-In a second PowerShell window, send synthetic text to `POST /api/evaluate`.
+Keep the app running. Open a second **Command Prompt**, paste the line below, and press Enter. It sends a fake resume and job description to `POST /api/evaluate` and prints the HTTP status and JSON body.
 
-```powershell
-$body = @'
-{
-  "resume": "Alex Example built Java 21 REST APIs with Spring Boot, PostgreSQL, and JUnit. Alex added integration tests for order workflows.",
-  "jobDescription": "Backend developer. Required: build REST APIs with Java and Spring Boot, use PostgreSQL, write automated tests, and package services with Docker."
-}
-'@
-
-Invoke-RestMethod -Method Post `
-  -Uri 'http://localhost:8080/api/evaluate' `
-  -ContentType 'application/json' `
-  -Body $body | ConvertTo-Json -Depth 4
+```bat
+curl.exe -sS -i -H "Content-Type: application/json" --data-raw "{\"resume\":\"Alex Example built Java 21 REST APIs with Spring Boot, PostgreSQL, and JUnit. Alex added integration tests for order workflows.\",\"jobDescription\":\"Backend developer. Required: build REST APIs with Java and Spring Boot, use PostgreSQL, write automated tests, and package services with Docker.\"}" http://localhost:8080/api/evaluate
 ```
 
 Example response, shortened from the live demo. The match score is an estimate from 0 to 100 and can vary between requests.
@@ -44,10 +40,12 @@ Example response, shortened from the live demo. The match score is an estimate f
 
 The API returns HTTP 400 if either input is blank or missing.
 
+If you see HTTP 502 after setting or changing the key, stop the app with **Ctrl+C** in its launch window. Start it again from a Command Prompt that passes the key check above, then retry the request.
+
 ## Run the offline tests
 
-```powershell
-.\mvnw.cmd test
+```bat
+mvnw.cmd test
 ```
 
 The tests use a stub chat model and run without an OpenAI API key.
