@@ -1,5 +1,6 @@
 package se.lexicon.resumeevaluator;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -126,7 +127,7 @@ class EvaluationControllerTest {
         private String response;
 
         @Override
-        public ChatResponse call(Prompt prompt) {
+        public @NonNull ChatResponse call(@NonNull Prompt prompt) {
             lastPrompt = prompt;
             return new ChatResponse(List.of(new Generation(new AssistantMessage(response))));
         }
