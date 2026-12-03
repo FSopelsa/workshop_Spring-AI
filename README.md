@@ -42,6 +42,18 @@ The API returns HTTP 400 if either input is blank or missing.
 
 If you see HTTP 502 after setting or changing the key, stop the app with **Ctrl+C** in its launch window. Start it again from a Command Prompt that passes the key check above, then retry the request.
 
+## Evaluate a PDF resume
+
+Send a text-based PDF as `resume` and plain text as `jobDescription`. The response has the same five fields as the text API.
+
+```bat
+curl.exe -sS -i -F "resume=@resume.pdf;type=application/pdf" -F "jobDescription=Backend developer. Requires Java, Spring Boot, and Docker." http://localhost:8080/api/evaluate/pdf
+```
+
+The app extracts the PDF text locally and replaces detected contact details with `[REDACTED]` in both inputs before sending them to OpenAI. Redaction covers common email addresses, North American and Swedish phone formats, and labeled or recognizable English and Swedish street address lines. Other formats may remain visible. Use synthetic documents for the workshop demo.
+
+The PDF limit is 2 MB and the multipart request limit is 3 MB. A missing or blank input, unreadable PDF, or PDF without extractable text returns HTTP 400. An upload exceeding the configured limits returns HTTP 413. Use a PDF with selectable text and permission to extract it.
+
 ## Run the offline tests
 
 ```bat
@@ -49,3 +61,5 @@ mvnw.cmd test
 ```
 
 The tests use a stub chat model and run without an OpenAI API key.
+
+See the live demo, experiment results, and walkthrough in the [workshop plan](plan.md#results).
